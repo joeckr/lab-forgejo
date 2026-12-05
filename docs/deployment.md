@@ -97,9 +97,10 @@ helm upgrade --install forgejo ./deploy/helm \
 
 | Parameter | Description | Default |
 |---|---|---|
-| `secretCreate` | Render an in-chart Secret from `secretData` (for local/Quadlet; keep `false` with ESO) | `false` |
-| `existingSecret` | Name of the Kubernetes Secret referenced by pods | `forgejo-secrets` |
-| `secretKeys.*` | Key names expected inside `existingSecret` | `db-password`, `secret-key`, `internal-token`, `jwt-secret`, `oidc-client-id`, `oidc-client-secret` |
+| `secret.create` | Render an in-chart Secret from `secret.data` (for local/Quadlet; keep `false` with ESO) | `false` |
+| `secret.existingSecret` | Existing Kubernetes Secret name referenced by pods (defaults to `<forgejo.name>-secrets`, i.e. `forgejo-secrets`) | `""` |
+| `secret.data` | Key/value map rendered into `Secret.stringData` when `secret.create` is `true` and `secret.existingSecret` is empty | `{}` |
+| `secretKeys.*` | Key names expected inside the Forgejo Secret | `db-password`, `secret-key`, `internal-token`, `jwt-secret`, `oidc-client-id`, `oidc-client-secret` |
 | `forgejo.image.repository` / `tag` | Forgejo rootless container image | `codeberg.org/forgejo/forgejo:17.0.2-rootless` |
 | `forgejo.domain` | Public domain name | `forgejo.joeckr.dev` |
 | `forgejo.rootUrl` | External base URL | `https://forgejo.joeckr.dev/` |

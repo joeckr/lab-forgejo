@@ -12,7 +12,7 @@ Source-of-truth Helm chart and multi-target deployment configuration for running
 - **Local Compose (`compose.yml`)**:
   - Spin up and test Forgejo (`codeberg.org/forgejo/forgejo:17.0.2-rootless`) + PostgreSQL (`ghcr.io/joeckr/postgres:0.4.0`) locally on `http://localhost:3000`.
 - **Zero Secrets in Git**:
-  - All sensitive values (`db-password`, `secret-key`, `internal-token`, `jwt-secret`, `oidc-client-id`, `oidc-client-secret`) are injected at runtime via `existingSecret` (`forgejo-secrets`, generated via [`scripts/create-secrets.sh`](scripts/create-secrets.sh) or External Secrets Operator) or OpenTofu `app_secrets`.
+  - All sensitive values (`db-password`, `secret-key`, `internal-token`, `jwt-secret`, `oidc-client-id`, `oidc-client-secret`) are injected at runtime via `secret.existingSecret` (defaults to `forgejo-secrets`, generated via [`scripts/create-secrets.sh`](scripts/create-secrets.sh) or External Secrets Operator) or OpenTofu `app_secrets`.
 - **Structured Documentation (`docs/`)**:
   - Dedicated guides for deployment methods, GitOps (Flux CD + `tofu-controller` + ESO), security standards, and testing workflows.
 - **Environment & Tooling (`mise` & `hk`)**:
