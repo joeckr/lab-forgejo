@@ -69,6 +69,17 @@ Database host:port helper
 {{- end }}
 
 {{/*
+Secret name helper (defaults to "<forgejo.name>-secrets", overridden by secret.existingSecret)
+*/}}
+{{- define "lab-forgejo.secretName" -}}
+{{- if .Values.secret.existingSecret -}}
+{{- .Values.secret.existingSecret -}}
+{{- else -}}
+{{- printf "%s-secrets" .Values.forgejo.name -}}
+{{- end -}}
+{{- end }}
+
+{{/*
 Shared Forgejo environment variables (used by both initContainer and main container)
 */}}
 {{- define "lab-forgejo.forgejo.env" -}}
@@ -114,24 +125,24 @@ Shared Forgejo environment variables (used by both initContainer and main contai
 - name: FORGEJO__database__PASSWD
   valueFrom:
     secretKeyRef:
-      name: {{ .Values.existingSecret | quote }}
+      name: {{ include "lab-forgejo.secretName" . | quote }}
       key: {{ .Values.secretKeys.dbPassword | quote }}
 - name: FORGEJO__security__INSTALL_LOCK
   value: "true"
 - name: FORGEJO__security__SECRET_KEY
   valueFrom:
     secretKeyRef:
-      name: {{ .Values.existingSecret | quote }}
+      name: {{ include "lab-forgejo.secretName" . | quote }}
       key: {{ .Values.secretKeys.secretKey | quote }}
 - name: FORGEJO__security__INTERNAL_TOKEN
   valueFrom:
     secretKeyRef:
-      name: {{ .Values.existingSecret | quote }}
+      name: {{ include "lab-forgejo.secretName" . | quote }}
       key: {{ .Values.secretKeys.internalToken | quote }}
 - name: FORGEJO__oauth2__JWT_SECRET
   valueFrom:
     secretKeyRef:
-      name: {{ .Values.existingSecret | quote }}
+      name: {{ include "lab-forgejo.secretName" . | quote }}
       key: {{ .Values.secretKeys.jwtSecret | quote }}
 - name: FORGEJO__service__DISABLE_REGISTRATION
   value: {{ .Values.forgejo.config.disableRegistration | quote }}

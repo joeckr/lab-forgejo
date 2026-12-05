@@ -19,9 +19,9 @@ spec:
       labels:
         {{- include "lab-forgejo.labels" . | nindent 8 }}
         {{- include "lab-forgejo.postgres.selectorLabels" . | nindent 8 }}
-      {{- if or .Values.secretCreate .Values.postgres.podAnnotations }}
+      {{- if or (and .Values.secret.create (not .Values.secret.existingSecret)) .Values.postgres.podAnnotations }}
       annotations:
-        {{- if .Values.secretCreate }}
+        {{- if and .Values.secret.create (not .Values.secret.existingSecret) }}
         checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
         {{- end }}
         {{- with .Values.postgres.podAnnotations }}
@@ -62,7 +62,7 @@ spec:
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.existingSecret | quote }}
+                  name: {{ include "lab-forgejo.secretName" . | quote }}
                   key: {{ .Values.secretKeys.dbPassword | quote }}
           volumeMounts:
             # joeckr/oci-postgres stores PGDATA in /tmp/data under group 0 permissions
