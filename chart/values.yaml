@@ -108,7 +108,7 @@ postgres:
   podAnnotations: {}
   image:
     repository: ghcr.io/joeckr/postgres
-    tag: "0.4.0"
+    tag: "1.1.0"
     pullPolicy: IfNotPresent
   port: 5432
   db: forgejo
