@@ -21,7 +21,7 @@ forgejo:
   podAnnotations: {}
   image:
     repository: codeberg.org/forgejo/forgejo
-    tag: "17.0.2-rootless"
+    tag: "17.0.3-rootless"
     pullPolicy: IfNotPresent
   replicaCount: 1
 
@@ -110,7 +110,7 @@ postgres:
   podAnnotations: {}
   image:
     repository: ghcr.io/joeckr/postgres
-    tag: "0.4.0"
+    tag: "1.1.0"
     pullPolicy: IfNotPresent
   port: 5432
   db: forgejo
