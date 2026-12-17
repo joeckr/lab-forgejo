@@ -19,7 +19,7 @@ forgejo:
   podAnnotations: {}
   image:
     repository: codeberg.org/forgejo/forgejo
-    tag: "17.0.2-rootless"
+    tag: "17.0.3-rootless"
     pullPolicy: IfNotPresent
   replicaCount: 1
 
