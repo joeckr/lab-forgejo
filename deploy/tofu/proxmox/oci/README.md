@@ -3,7 +3,7 @@
 Self-contained, OCI-publishable OpenTofu module for running **Forgejo** (`codeberg.org/forgejo/forgejo:17.0.2-rootless`) directly as an unprivileged Proxmox VE 9.1+ LXC container using `proxmox_oci_image` and `proxmox_virtual_environment_container` via the [`bpg/proxmox`](https://registry.terraform.io/providers/bpg/proxmox/latest/docs) provider.
 
 > [!WARNING]
-> **Experimental / May Be Untested:** Native OCI-to-LXC is a new deployment capability released in Proxmox VE 9.1+ and is **not guaranteed to work** — this target is experimental, may be untested, and is included for experimentation. Unlike [`proxmox/lxc`](../lxc/), this experimental native OCI target runs only the single Forgejo container image directly on Proxmox VE 9.1+ without Ansible, SSH, Podman Quadlets, or `deploy/helm/` — use SQLite or an external PostgreSQL database configured via `environment_variables` / `app_secrets`. Prefer [`proxmox/lxc`](../lxc/) for the full Forgejo + PostgreSQL Podman Quadlet stack with `podman auto-update`.
+> **Experimental / May Be Untested:** Native OCI-to-LXC is a new deployment capability released in Proxmox VE 9.1+ and is **not guaranteed to work** — this target is experimental, may be untested, and is included for experimentation. Unlike [`proxmox/quadlets`](../quadlets/), this experimental native OCI target runs only the single Forgejo container image directly on Proxmox VE 9.1+ without Ansible, SSH, Podman Quadlets, or `deploy/helm/` — use SQLite or an external PostgreSQL database configured via `environment_variables` / `app_secrets`. Prefer [`proxmox/quadlets`](../quadlets/) for the full Forgejo + PostgreSQL Podman Quadlet stack with `podman auto-update`.
 
 ## Prerequisites
 

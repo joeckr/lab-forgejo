@@ -46,8 +46,8 @@ spec:
             defaultMode: 0555
       initContainers:
         - name: wait-for-postgres
-          image: "{{ .Values.postgres.image.repository }}:{{ .Values.postgres.image.tag }}"
-          imagePullPolicy: {{ .Values.postgres.image.pullPolicy }}
+          image: "{{ .Values.forgejo.image.repository }}:{{ .Values.forgejo.image.tag }}"
+          imagePullPolicy: {{ .Values.forgejo.image.pullPolicy }}
           {{- with .Values.forgejo.securityContext }}
           securityContext:
             {{- toYaml . | nindent 12 }}
@@ -56,7 +56,7 @@ spec:
             - /bin/sh
             - -c
             - |
-              until pg_isready -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}"; do
+              until nc -z "${DB_HOST}" "${DB_PORT}"; do
                 echo "Waiting for PostgreSQL at ${DB_HOST}:${DB_PORT}..."
                 sleep 2
               done
@@ -65,8 +65,6 @@ spec:
               value: {{ include "lab-forgejo.dbHostOnly" . | quote }}
             - name: DB_PORT
               value: {{ include "lab-forgejo.dbPort" . | quote }}
-            - name: DB_USER
-              value: {{ include "lab-forgejo.dbUser" . | quote }}
         - name: configure-forgejo
           image: "{{ .Values.forgejo.image.repository }}:{{ .Values.forgejo.image.tag }}"
           imagePullPolicy: {{ .Values.forgejo.image.pullPolicy }}

@@ -14,7 +14,7 @@
 
 ## Tier 1: Local Container Validation (`compose.yml`)
 
-The [`compose.yml`](../compose.yml) stack runs Forgejo (`17.0.2-rootless`) alongside `ghcr.io/joeckr/postgres:0.4.0` locally using Podman Compose:
+The [`compose.yml`](../compose.yml) stack runs Forgejo (`17.0.2-rootless`) alongside `dhi.io/postgres:18.7-debian13` locally using Podman Compose:
 
 ```sh
 # Start Forgejo + PostgreSQL in detached mode
@@ -97,7 +97,7 @@ mise run helm-u
 
 ---
 
-## OpenTofu & Ansible Validation (`deploy/tofu/proxmox/lxc/`)
+## OpenTofu & Ansible Validation (`deploy/tofu/proxmox/quadlets/`)
 
 Before applying infrastructure changes to Proxmox VE, validate formatting, syntax, linting, documentation, and execution plans:
 

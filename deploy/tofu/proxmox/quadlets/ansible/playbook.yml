@@ -57,7 +57,9 @@
                 [
                   'helm', 'template', service_name, helm_chart_ref,
                   '--set', 'ingress.enabled=false',
-                  '--set', 'gateway.enabled=false'
+                  '--set', 'gateway.enabled=false',
+                  '--set', 'postgres.workloadType=Deployment',
+                  '--set', 'postgres.hostOverride=forgejo-postgres-pod'
                 ] + (
                   ['--version', helm_chart_version]
                   if (helm_chart_version is defined and (helm_chart_version | string | length) > 0)

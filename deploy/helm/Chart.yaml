@@ -1,6 +1,11 @@
 apiVersion: v2
-name: lab-forgejo
+name: forgejo
 description: Helm chart for Forgejo on Talos Linux with restricted PSS, Longhorn, PostgreSQL, Traefik Gateway, and OIDC
 type: application
 version: 0.3.1
 appVersion: "0.3.1"
+dependencies:
+  - name: postgres
+    version: "0.1.0"
+    repository: "oci://ghcr.io/joeckr/charts"
+    condition: postgres.enabled
