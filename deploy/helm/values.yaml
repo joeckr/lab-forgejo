@@ -1,10 +1,12 @@
-# Name of an existing Kubernetes Secret created at install time (never committed to git).
-# Set secretCreate: true with secretData only for local/dev testing; leave false for ESO/external secrets.
-secretCreate: false
-existingSecret: "forgejo-secrets"
-secretData: {}
+# Set secret.create: true with secret.data for chart-managed secrets (e.g. local/Quadlet),
+# or provide secret.existingSecret when managing secrets externally (e.g. External Secrets Operator).
+# Defaults to referencing/creating a Secret named "<forgejo.name>-secrets" ("forgejo-secrets").
+secret:
+  create: false
+  existingSecret: ""
+  data: {}
 
-# Keys expected inside existingSecret. Override if using ExternalSecrets / SealedSecrets
+# Keys expected inside the Forgejo Secret. Override if using ExternalSecrets / SealedSecrets
 # with different key names.
 secretKeys:
   dbPassword: "db-password" # betterleaks:allow
@@ -19,7 +21,7 @@ forgejo:
   podAnnotations: {}
   image:
     repository: codeberg.org/forgejo/forgejo
-    tag: "17.0.2-rootless"
+    tag: "17.0.3-rootless"
     pullPolicy: IfNotPresent
   replicaCount: 1
 
@@ -93,7 +95,7 @@ forgejo:
 oidc:
   enabled: true
   name: "Zitadel"
-  # Full OIDC discovery URL (non-secret; client ID and secret live in existingSecret)
+  # Full OIDC discovery URL (non-secret; client ID and secret live in the Forgejo Secret)
   autoDiscoverUrl: "https://zitadel.joeckr.dev/.well-known/openid-configuration"
   scopes: "openid email profile"
   groupClaimName: ""
@@ -101,24 +103,37 @@ oidc:
   restrictedGroup: ""
   skipLocal2fa: true
 
-# PostgreSQL backend using https://github.com/joeckr/oci-postgres
+# PostgreSQL backend using oci://ghcr.io/joeckr/charts/postgres (DHI PostgreSQL)
 postgres:
   enabled: true
-  name: forgejo-postgres
-  podAnnotations: {}
+  fullnameOverride: forgejo-postgres
+  # Use StatefulSet on Kubernetes; override to Deployment for podman play kube / Quadlet
+  workloadType: StatefulSet
   image:
-    repository: ghcr.io/joeckr/postgres
-    tag: "1.1.0"
+    repository: dhi.io/postgres
+    tag: "18.7-debian13"
     pullPolicy: IfNotPresent
-  port: 5432
-  db: forgejo
-  user: forgejo
-
-  storage:
+  # Required when pulling from dhi.io or a private registry
+  imagePullSecrets: []
+  auth:
+    database: forgejo
+    username: forgejo
+    # References the shared Forgejo Secret by default; keep aligned with secret.existingSecret
+    existingSecret: "forgejo-secrets"
+    secretKeys:
+      passwordKey: "db-password" # betterleaks:allow
+  secret:
+    create: false
+  service:
+    type: ClusterIP
+    port: 5432
+  persistence:
+    enabled: true
+    mountPath: /var/lib/postgresql
     size: 30Gi
-    accessMode: ReadWriteOnce
+    accessModes:
+      - ReadWriteOnce
     storageClass: "longhorn"
-
   resources:
     requests:
       cpu: 100m
@@ -126,22 +141,6 @@ postgres:
     limits:
       cpu: 500m
       memory: 512Mi
-
-  # oci-postgres runs rootless with PGDATA=/tmp/data and group 0 write permissions
-  podSecurityContext:
-    runAsNonRoot: true
-    fsGroup: 1031
-    fsGroupChangePolicy: OnRootMismatch
-    seccompProfile:
-      type: RuntimeDefault
-
-  securityContext:
-    allowPrivilegeEscalation: false
-    readOnlyRootFilesystem: false
-    capabilities:
-      drop:
-        - ALL
-
   tolerations:
     - key: "node-role.kubernetes.io/control-plane"
       operator: "Exists"

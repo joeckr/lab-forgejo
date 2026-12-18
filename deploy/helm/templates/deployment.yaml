@@ -20,7 +20,7 @@ spec:
         {{- include "lab-forgejo.forgejo.selectorLabels" . | nindent 8 }}
       annotations:
         checksum/init-config: {{ include (print $.Template.BasePath "/forgejo-configmap.yaml") . | sha256sum }}
-        {{- if .Values.secretCreate }}
+        {{- if and .Values.secret.create (not .Values.secret.existingSecret) }}
         checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
         {{- end }}
         {{- with .Values.forgejo.podAnnotations }}
@@ -46,8 +46,8 @@ spec:
             defaultMode: 0555
       initContainers:
         - name: wait-for-postgres
-          image: "{{ .Values.postgres.image.repository }}:{{ .Values.postgres.image.tag }}"
-          imagePullPolicy: {{ .Values.postgres.image.pullPolicy }}
+          image: "{{ .Values.forgejo.image.repository }}:{{ .Values.forgejo.image.tag }}"
+          imagePullPolicy: {{ .Values.forgejo.image.pullPolicy }}
           {{- with .Values.forgejo.securityContext }}
           securityContext:
             {{- toYaml . | nindent 12 }}
@@ -56,7 +56,7 @@ spec:
             - /bin/sh
             - -c
             - |
-              until pg_isready -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}"; do
+              until nc -z "${DB_HOST}" "${DB_PORT}"; do
                 echo "Waiting for PostgreSQL at ${DB_HOST}:${DB_PORT}..."
                 sleep 2
               done
@@ -65,8 +65,6 @@ spec:
               value: {{ include "lab-forgejo.dbHostOnly" . | quote }}
             - name: DB_PORT
               value: {{ include "lab-forgejo.dbPort" . | quote }}
-            - name: DB_USER
-              value: {{ include "lab-forgejo.dbUser" . | quote }}
         - name: configure-forgejo
           image: "{{ .Values.forgejo.image.repository }}:{{ .Values.forgejo.image.tag }}"
           imagePullPolicy: {{ .Values.forgejo.image.pullPolicy }}
@@ -97,13 +95,13 @@ spec:
             - name: OIDC_CLIENT_ID
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.existingSecret | quote }}
+                  name: {{ include "lab-forgejo.secretName" . | quote }}
                   key: {{ .Values.secretKeys.oidcClientId | quote }}
                   optional: {{ empty .Values.oidc.autoDiscoverUrl }}
             - name: OIDC_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.existingSecret | quote }}
+                  name: {{ include "lab-forgejo.secretName" . | quote }}
                   key: {{ .Values.secretKeys.oidcClientSecret | quote }}
                   optional: {{ empty .Values.oidc.autoDiscoverUrl }}
             {{- end }}
